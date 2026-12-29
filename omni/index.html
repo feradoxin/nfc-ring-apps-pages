@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TuCj4nQhn1xUMJapw/c/ku228RukRNlabMmPyOaxEi8='; style-src 'sha256-nHz59hGDoPrFD9Z7kl9QCTFb6OfsBfKgvaaVsbJ+/Ck='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pTndVtfUFryUbuH324tZLfewNJyWY/d062vhgdKhwNY='; style-src 'sha256-ga/6aLa1e1qNLf6eU1wj1uBb2idxbKeesZrsMYxkLPw='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
@@ -24,6 +24,18 @@ header{min-height:82px;border-bottom:1px solid var(--edge);position:relative}
 header:after{content:"";position:absolute;bottom:-1px;left:0;width:56px;height:2px;background:linear-gradient(90deg,var(--sun),var(--rose))}
 .brand{gap:12px;font-size:15px;font-weight:720;letter-spacing:.13em;white-space:nowrap}
 .brand svg{width:43px;flex:none}
+.nav-actions,#home{display:flex;align-items:center;gap:10px}
+#home{color:var(--ink);background:transparent;gap:8px;padding-inline:14px}
+#home svg{color:var(--accent);flex:none}
+#home:hover{border-color:var(--accent);background:var(--raised)}
+@media(max-width:450px){
+ .nav-actions{gap:6px}.nav-actions .device{display:none}
+ .nav-actions button,#home,header #clear{font-size:13px;padding:8px 10px}
+}
+@media(max-width:370px){
+ #home svg{display:none}.nav-actions{gap:5px}
+ header #clear,#home{padding-inline:8px}.brand{letter-spacing:.04em}
+}
 .device,.eyebrow,.ref,.badge,.only{font:600 12px/1.45 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .device{color:var(--muted);letter-spacing:.07em;gap:9px}
 .device svg{color:var(--accent);width:18px}
@@ -142,10 +154,10 @@ li{margin:8px 0}
     <path d="M3 16v7m42-7v7" stroke="#ffa96c"/>
     <circle cx="24" cy="16" r="3.8" fill="#ff789b"/>
   </g>
-</svg>NFC RING APPS</div><button class="sub" id="clear">Clear all</button></header>
+</svg>NFC RING APPS</div><div class="nav-actions"><button type="button" id="home" title="Project homepage"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg>Home</button><button class="sub" id="clear">Clear all</button></div></header>
 <div class="grid">
 <div class="intro">
-<div class="eyebrow">01 &nbsp; / &nbsp; Web NFC</div>
+<div class="eyebrow">01 &nbsp; / &nbsp; NFC vault</div>
 <h1><span class="sr">OMNI Vault</span><svg aria-hidden="true" viewBox="0 0 431 58" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="currentColor" stroke-width="9"><path transform="translate(5 6)" d="M12 0H23Q34 0 34 11V35Q34 46 23 46H12Q1 46 1 35V11Q1 0 12 0Z"/><path transform="translate(54 6)" d="M1 46V0H3L20 28L37 0H39V46"/><path transform="translate(108 6)" d="M1 46V0H3L32 46H34V0"/><path transform="translate(157 6)" d="M1 0V46"/><path transform="translate(191 6)" d="M1 0L16 46H19L34 0"/><path transform="translate(240 6)" d="M1 46L16 1H19L34 46M8 30H27"/><path transform="translate(289 6)" d="M1 0V35Q1 46 12 46H23Q34 46 34 35V0"/><path transform="translate(338 6)" d="M1 0V46H32"/><path transform="translate(387 6)" d="M0 0H34M17 1V46"/></g><g stroke="#130e25" stroke-width="5.8"><path transform="translate(5 6)" d="M12 0H23Q34 0 34 11V35Q34 46 23 46H12Q1 46 1 35V11Q1 0 12 0Z"/><path transform="translate(54 6)" d="M1 46V0H3L20 28L37 0H39V46"/><path transform="translate(108 6)" d="M1 46V0H3L32 46H34V0"/><path transform="translate(157 6)" d="M1 0V46"/><path transform="translate(191 6)" d="M1 0L16 46H19L34 0"/><path transform="translate(240 6)" d="M1 46L16 1H19L34 46M8 30H27"/><path transform="translate(289 6)" d="M1 0V35Q1 46 12 46H23Q34 46 34 35V0"/><path transform="translate(338 6)" d="M1 0V46H32"/><path transform="translate(387 6)" d="M0 0H34M17 1V46"/></g></svg></h1>
 <p class="lead">Keep notes and files in separate encrypted entries. Tap your ring or open a backup to unlock the one you need.</p>
 <svg viewBox="0 0 560 370" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="orbit" fill="none">
@@ -199,14 +211,14 @@ li{margin:8px 0}
 <noscript>Enable JavaScript in a trusted local browser to open the vault.</noscript>
 <div id="nfc" tabindex="-1">
 <div class="row"><h2>Ring connection</h2><span class="only" id="nfcBadge">WEB NFC</span></div>
-<p id="nfcHint">Use a full Chrome tab on your NFC-enabled Android phone.</p>
+<p id="nfcHint">Open the vault on a phone with NFC or use saved files.</p>
 <div id="nfcActions"><button id="scanRing" class="sub" hidden>Read ring</button><button id="verifyRing" class="sub" hidden>Verify write</button><button id="stopNfc" class="sub" hidden>Cancel NFC</button></div>
 <div id="nfcBusy" role="status" hidden></div>
 <div id="nfcMsg" role="status" aria-live="polite"></div>
 <div id="storage" hidden>
 <label for="capacity">NDEF capacity in bytes</label>
 <input class="control" id="capacity" type="text" inputmode="numeric" autocomplete="off" placeholder="Unknown">
-<small>Enter this tag’s maximum NDEF message size. Use the limit from an Android NDEF scan. Chrome can only estimate the bytes used.</small>
+<small id="capacityHelp">Enter the maximum NDEF message size from a tag scan. Web NFC can only estimate the bytes used.</small>
 <p id="usage" role="status"></p><p id="projection"></p>
 </div>
 <div id="nfcReview" hidden>
@@ -270,7 +282,7 @@ li{margin:8px 0}
 </div>
 </div>
 <details><summary>How do I add or replace an entry?</summary>
-<p>Enable NFC and use a full Chrome tab on Android. Tap <b>Read ring</b> to see what’s there. A scan never writes anything. Save the current records before making changes.</p>
+<p>Use Chrome on Android, a compatible Web NFC browser on iPhone or the iPhone app. Tap <b>Read ring</b> to see what’s there. A scan never writes anything. Save the current records before making changes.</p>
 <ol>
 <li>Encrypt a note or file. Save the encrypted record. <b>On-ring file</b> stores the whole file. For <b>Separate file</b>, save the matching <b>.omni</b> file too. The ring holds only its encrypted key.</li>
 <li>Select <b>Check ring</b> and tap the intended tag. Enter the maximum NDEF message size if known. Pick a destination. Adding keeps existing entries, replacing one leaves the others intact, and replacing all removes everything else. Each operation rewrites the whole NDEF message.</li>
@@ -279,9 +291,14 @@ li{margin:8px 0}
 </ol>
 <p>A scan or write expires after 30 seconds. Leaving the tab stops a pending operation. An interrupted write can still change the tag. Verify before trying again.</p>
 </details>
+<details><summary>How do I use an iPhone?</summary>
+<p>Safari can encrypt notes, open files and restore backups. It has no Web NFC access. Adding the website to your Home Screen does not enable scanning.</p>
+<p>On iOS 18 or later, you can try the HTTPS vault in Wand Browser, which provides an NFC interface. Start with <b>Read ring</b> and verify that a backup opens from Files before writing. If a share sheet opens, choose <b>Save to Files</b>. NFC and file handling depend on the browser.</p>
+<p>The separate OMNI iPhone app bundles the vault and uses Apple Core NFC. It reads the capacity and write status during a scan. A signed installation is required.</p>
+</details>
 <details><summary>Which tags work and how much fits?</summary>
-<p>Use an OMNI or another writable, NDEF-formatted tag that Android can read. A blank message or a set of supported OMNI1 Text records can take a new entry. A supported web link can be saved and replaced. Mixed or unfamiliar records are left alone. Web NFC cannot identify the model or guarantee write access.</p>
-<p>Enter the tag’s <b>maximum NDEF message size</b> in bytes from an Android NFC utility such as OMNI Tag Space. The vault calculates space used, space remaining and the projected size after writing. Without the limit, free space stays unknown. A chip’s advertised memory may include reserved space.</p>
+<p>Use an OMNI or another writable, NDEF-formatted tag your phone can read. A blank message or a set of supported OMNI1 Text records can take a new entry. A supported web link can be saved and replaced. Mixed or unfamiliar records are left alone. Web NFC cannot identify the model or guarantee write access.</p>
+<p>The iPhone app fills in the tag’s <b>maximum NDEF message size</b> automatically. In a browser, enter the total in bytes from a utility such as OMNI Tag Space. The vault calculates space used, space remaining and the projected size after writing. Without the limit, free space stays unknown. A chip’s advertised memory may include reserved space.</p>
 <p>Sizes assume English UTF-8 Text records without IDs. A file key takes about 138 NDEF bytes. Notes and on-ring files can each contain up to 32 KiB before encryption, provided the resulting message fits. The optional PIN applet has a separate 1,024-byte single-record limit and is never accessed by this page.</p>
 </details>
 <details><summary>How do I recover one entry?</summary>
@@ -290,12 +307,12 @@ li{margin:8px 0}
 <p>Keep a separate backup and a copy of this page. There is no passphrase reset. Losing the encrypted file or its matching key makes the file unrecoverable.</p>
 </details>
 <details><summary>Offline use and security</summary>
-<p>Wait for “Offline copy ready”, bookmark this vault page and reopen it with the network off. The cache stores just the app. Clearing site data or browser storage eviction can remove it. A downloaded page can encrypt and decrypt locally. Direct NFC may require HTTPS or the Android launcher.</p>
+<p>The iPhone app includes an offline copy. In a browser, wait for “Offline copy ready”, bookmark this vault page and reopen it with the network off. The cache stores just the app. Clearing site data or browser storage eviction can remove it. A downloaded page can encrypt and decrypt locally. Direct NFC may require HTTPS or the Android launcher.</p>
 <p>The browser handles the plaintext. Use a trusted device and copy of the app. The host can change future versions. Keyboards, extensions, clipboard history and downloads may retain data. Clearing the page cannot guarantee erasure.</p>
 <p>Anyone with a copy of a record can try passphrases offline. Choose a long, unique phrase for each entry. Anyone with write access can replace, delete or reorder records. Each entry authenticates its own contents. Keep verified backups elsewhere.</p>
 <p>OMNI1 uses PBKDF2-HMAC-SHA-256 with 1,200,000 iterations and a random 16-byte salt, then AES-256-GCM with a 12-byte nonce and 16-byte tag. Passphrases are exact UTF-8. Notes use LF line endings and have no mnemonic or checksum validation. Both file modes preserve exact bytes. The downloaded file uses a generic name.</p>
 </details>
-<footer><span>Local encryption · No accounts or analytics</span><span class="ref">OMNI1 &nbsp; / &nbsp; Vault v4</span></footer>
+<footer><span>Local encryption · No accounts or analytics</span><span class="ref">OMNI1 &nbsp; / &nbsp; Vault v4.1</span></footer>
 </main>
 <script>
 'use strict';
@@ -304,6 +321,10 @@ li{margin:8px 0}
   const utf = new TextEncoder();
   const decode = new TextDecoder('utf-8',{fatal:true, ignoreBOM:true});
   const maxNote=32768, maxFile=16*1024*1024, maxRecord=44000;
+  // Native privileges exist only in the app's bundled local document.
+  const ios=window.location?.protocol==='file:' ? window.omniIOS : null;
+  const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const ready=!!(window.isSecureContext && window.crypto && window.crypto.subtle);
   const T='OMNI1.T.', D='OMNI1.D.', F='OMNI1.F.', B='OMNI1.B.';
   // The lab applet stores the ASCII record only. NDEF has a separate size limit.
@@ -575,6 +596,19 @@ li{margin:8px 0}
     reset(toEncrypt);
   }
   on('enc',()=>change(true));on('dec',()=>change(false));
+  on('home',()=>{
+    if(active||busy)return;
+    if(navigator.onLine===false){message('Reconnect to open the project homepage.');return;}
+    const pending=review||verifyNext||fileBytes||clearBytes||entries.length||ids.some(id=>$(id).value);
+    if(pending){
+      const reason=verifyNext?'The ring write still needs verification. ':fileBytes?'Save both the encrypted file and its record first. ':'';
+      if(!window.confirm(reason+'Return home and clear this vault session?'))return;
+    }
+    reset();
+    if(ios){ios.home().catch(()=>message('Could not open the homepage.'));return;}
+    const hosted=/^https?:$/.test(window.location.protocol)&&/\/omni\/(?:index\.html)?$/.test(window.location.pathname);
+    window.location.assign(hosted?'../':'https://feradoxin.github.io/nfc-ring-apps-pages/');
+  });
   on('clear',()=>{
     if(active?.kind==='write'){
       // Stop the pending write before showing a dialog. Aborting cannot undo a tag update.
@@ -639,6 +673,18 @@ li{margin:8px 0}
     $('reveal').textContent=show?'Hide text':'Reveal text';
   });
   function save(data,name,type='application/octet-stream'){
+    const id=generation;
+    const failed=()=>{if(id===generation)message('Export cancelled or unavailable. Check Files before continuing.');};
+    if(ios){ios.save(data,name).catch(failed);return;}
+    if(appleMobile&&navigator.share&&navigator.canShare){
+      try{
+        const files=[new File([data],name,{type})];
+        if(navigator.canShare({files})){
+          navigator.share({files}).catch(failed);
+          return;
+        }
+      }catch{/* Use the normal browser download when file sharing is unavailable. */}
+    }
     const url=URL.createObjectURL(new Blob([data],{type}));
     const a=document.createElement('a');a.href=url;a.download=name;
     document.body.appendChild(a);a.click();a.remove();
@@ -663,9 +709,9 @@ li{margin:8px 0}
     if(fileBytes&&!window.confirm('Have you saved both the encrypted file and its key record? This clears the in-memory file.'))return;
     reset(false); $('token').value=record;render();$('pw').focus();
   });
-  // Browser transport only. Any data from a ring is treated as untrusted.
+  // Both transports pass through the same strict record validation and write review.
   // Reading or checking never starts a write. A user gesture is required for each NFC action.
-  const direct=ready && window.top===window && typeof window.NDEFReader==='function';
+  const direct=ready && window.top===window && (ios?ios.available:typeof window.NDEFReader==='function');
   const localFile=['file:','content:'].includes(window.location?.protocol);
   let active=null, review=null, verifyNext=false, reviewTimer=0;
   let expected=null, inventory=null;
@@ -682,7 +728,9 @@ li{margin:8px 0}
   function showStorage(tag){
     inventory=tag;
     $('storage').hidden=!tag;
-    $('capacity').value='';
+    $('capacity').readOnly=!!ios;
+    $('capacity').value=ios&&tag?String(tag.capacity):'';
+    if(ios&&tag)$('capacityHelp').textContent=tag.writable?'Core NFC reported this capacity and write access.':'Core NFC reported this tag as read-only.';
     updateStorage();
   }
   function updateStorage(){
@@ -741,14 +789,16 @@ li{margin:8px 0}
   function refreshNfc(){
     const sealed=!$('sealed').hidden;
     $('nfc').hidden=!$('opened').hidden;
-    $('nfcBadge').textContent=direct?'WEB NFC':'FILE MODE';
-    $('nfcHint').textContent=!direct?(window.top!==window?
-      'Open the vault in its own Chrome tab on Android. Embedded previews block Web NFC.':
-      'Web NFC is unavailable here. Use Chrome on Android with the local launcher or a trusted HTTPS page.'):
+    $('home').disabled=!!active||busy;
+    $('nfcBadge').textContent=direct?(ios?'CORE NFC':'WEB NFC'):'FILE MODE';
+    $('nfcHint').textContent=!direct?(ios?'Core NFC is unavailable. You can still work with saved files.':
+      window.top!==window?'Open this page in a full browser tab. Embedded previews block Web NFC.':
+      appleMobile?'Safari can open saved files. To scan a ring, use the OMNI iPhone app or try this HTTPS page in Wand Browser on iOS 18 or later.':
+      'Use saved files here. To scan a ring, open the vault in Chrome on Android or a compatible NFC browser on iPhone.'):
       active?'Keep this page visible. Only the intended ring should be near your phone.':
       review?'Review the entire message before writing. Keep independent backups.':
       verifyNext?'Remove the ring, then start verification and tap it again.':
-      localFile?'This browser exposes Web NFC. If permission is denied for a local file, use the Android launcher.':
+      localFile&&!ios?'This browser exposes Web NFC. If permission is denied for a local file, use the Android launcher.':
       sealed?'Check the intended ring before writing the encrypted record.':
       'Read an encrypted record or inspect the factory message. Reading never writes to the tag.';
     $('scanRing').hidden=!direct||!!active||!!review||verifyNext;
@@ -782,6 +832,7 @@ li{margin:8px 0}
   }
   function clearRadio(){
     forgetReview();verifyNext=false;expected=null;showStorage(null);stopOperation();sayNfc('');
+    ios?.forget();
   }
   function cancelNfc(reason){
     const pending=active?.kind==='write';
@@ -863,6 +914,7 @@ li{margin:8px 0}
         sayNfc('Verified. All records match in order.',true);
       }else sayNfc('Verification failed. The scanned message differs. Check the ring and retain your backup.');
     }else if(kind==='inspect'){
+      if(ios&&!tag.writable){sayNfc('This tag is read-only. No write was attempted.');return;}
       reviewTag(tag);
     }else if(tag.kind==='vault'){
       reset(false);showStorage(tag);setEntries(tag.records);chooseSlot();
@@ -878,6 +930,7 @@ li{margin:8px 0}
   }
   const ioReason=(err,writing)=>{
     if(err instanceof InputError)return err.message;
+    if(ios)return err?.message||'Core NFC could not complete the operation. Check the tag and try again.';
     switch(err?.name){
       case 'NotAllowedError': return writing?'Write denied. Check NFC permission and whether the tag already contains data.':
         'NFC permission denied. Allow NFC in Chrome site settings. For a local file, use the loopback launcher.';
@@ -921,7 +974,7 @@ li{margin:8px 0}
       refreshNfc();
     }
     try{
-      const reader=new window.NDEFReader();
+      const reader=ios?new ios.Reader():new window.NDEFReader();
       op.reader=reader;
       const signal=op.controller.signal;
       if(writing){
@@ -930,7 +983,7 @@ li{margin:8px 0}
         reader.write({records},{overwrite:old.tag.kind!=='empty',signal}).then(()=>{
           if(active!==op)return;
           stopOperation();verifyNext=true;
-          sayNfc('Chrome reported a write. Read the ring again to verify it.');
+          sayNfc('Write reported. Read the ring again to verify it.');
           refreshNfc();
         }).catch(fail);
       }else{
@@ -938,7 +991,10 @@ li{margin:8px 0}
         reader.onreading=e=>{
           if(active!==op)return;
           let tag;
-          try{tag=unpack(e.message);}catch(error){fail(error);return;}
+          try{
+            tag=unpack(e.message);
+            if(ios){tag.capacity=e.capacity;tag.writable=e.writable;}
+          }catch(error){fail(error);return;}
           stopOperation();processScan(kind,tag);refreshNfc();
         };
         reader.scan({signal}).catch(fail);
@@ -962,6 +1018,11 @@ li{margin:8px 0}
   $('savedPair').addEventListener('change',refreshNfc);
   // The optional companion service worker only caches the unpopulated application.
   async function offlinePage(){
+    if(ios){
+      $('stay').hidden=false;
+      $('stay').textContent='Offline copy included in this app. Files are saved through the iPhone file picker.';
+      return;
+    }
     if(!window.location || window.top!==window)return;
     const {protocol,hostname,port,pathname,search}=window.location;
     const local=protocol==='http:' && ['127.0.0.1','localhost'].includes(hostname) &&
@@ -1030,6 +1091,13 @@ li{margin:8px 0}
   });
   window.addEventListener('pagehide',()=>reset());
   window.addEventListener('pageshow',e=>{if(e.persisted)reset();});
+  // Files may classify a custom .omni extension as an unknown type. The vault still checks its bytes.
+  if(appleMobile||ios)$('blob').accept='';
+  if(appleMobile&&!ios){
+    $('saveToken').textContent='Save or share record';
+    $('saveFile').textContent='Save or share encrypted file';
+    $('plainFile').textContent='Save or share decrypted .bin';
+  }
   reset();
   offlinePage();
 })();

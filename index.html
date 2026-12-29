@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-ILRxQCqi5HckiBfhpCCOGigJIVpOvJK5D8eTr20Uy1o='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-ObhlIDPpCLh3gSZ28l0QIXNFwLWnuIAR7xdaNQ2ABnc='; base-uri 'none'; form-action 'none'">
 <title>NFC Ring Apps · Ring toolkit</title>
 <style>
 :root{
@@ -24,6 +24,18 @@ header{min-height:82px;border-bottom:1px solid var(--edge);position:relative}
 header:after{content:"";position:absolute;bottom:-1px;left:0;width:56px;height:2px;background:linear-gradient(90deg,var(--sun),var(--rose))}
 .brand{gap:12px;font-size:15px;font-weight:720;letter-spacing:.13em;white-space:nowrap}
 .brand svg{width:43px;flex:none}
+.nav-actions,#home{display:flex;align-items:center;gap:10px}
+#home{color:var(--ink);background:transparent;gap:8px;padding-inline:14px}
+#home svg{color:var(--accent);flex:none}
+#home:hover{border-color:var(--accent);background:var(--raised)}
+@media(max-width:450px){
+ .nav-actions{gap:6px}.nav-actions .device{display:none}
+ .nav-actions button,#home,header #clear{font-size:13px;padding:8px 10px}
+}
+@media(max-width:370px){
+ #home svg{display:none}.nav-actions{gap:5px}
+ header #clear,#home{padding-inline:8px}.brand{letter-spacing:.04em}
+}
 .device,.eyebrow,.ref,.badge,.only{font:600 12px/1.45 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .device{color:var(--muted);letter-spacing:.07em;gap:9px}
 .device svg{color:var(--accent);width:18px}
@@ -88,7 +100,7 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media(max-width:850px){.hero{padding:33px 0}.hero h1{margin:15px 0}.hero .lead{font-size:16px}.launch{font-size:15px}}
 @media(max-width:720px){
  .hero{grid-template-columns:1fr 32%;padding:24px 0;row-gap:12px}
- .hero>div{display:contents}.eyebrow{grid-area:1/1;align-self:end;font-size:10px;letter-spacing:.12em}
+ .hero>div{display:contents}.eyebrow:before{display:none}.eyebrow{grid-area:1/1;align-self:end;font-size:10px;letter-spacing:.12em}
  .hero h1{grid-area:2/1;align-self:start;margin:0}.orbit{grid-area:1/2/3/3;width:111%;margin-left:-6%}
  .hero .lead{grid-area:3/1/4/3;max-width:100%;font-size:15px}
  nav{grid-template-columns:1fr;gap:14px}
@@ -113,7 +125,7 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 <span class="device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v4"/></svg>On-device processing</span>
 </header>
 <section class="hero">
-<div><div class="eyebrow">Android &amp; desktop</div>
+<div><div class="eyebrow">Android · iPhone · Desktop</div>
 <h1><span class="sr">Ring toolkit</span><svg aria-hidden="true" viewBox="0 0 492 58" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="currentColor" stroke-width="9"><path transform="translate(5 6)" d="M1 46V0H23Q33 0 33 10V14Q33 24 23 24H2M17 24L34 46"/><path transform="translate(54 6)" d="M1 0V46"/><path transform="translate(71 6)" d="M1 46V0H3L32 46H34V0"/><path transform="translate(120 6)" d="M33 8Q31 0 22 0H12Q1 0 1 11V35Q1 46 12 46H23Q33 46 33 35V24H20"/><path transform="translate(186 6)" d="M0 0H34M17 1V46"/><path transform="translate(235 6)" d="M12 0H23Q34 0 34 11V35Q34 46 23 46H12Q1 46 1 35V11Q1 0 12 0Z"/><path transform="translate(284 6)" d="M12 0H23Q34 0 34 11V35Q34 46 23 46H12Q1 46 1 35V11Q1 0 12 0Z"/><path transform="translate(333 6)" d="M1 0V46H32"/><path transform="translate(382 6)" d="M1 0V46M32 0L2 26M14 16L33 46"/><path transform="translate(431 6)" d="M1 0V46"/><path transform="translate(448 6)" d="M0 0H34M17 1V46"/></g><g stroke="#130e25" stroke-width="5.8"><path transform="translate(5 6)" d="M1 46V0H23Q33 0 33 10V14Q33 24 23 24H2M17 24L34 46"/><path transform="translate(54 6)" d="M1 0V46"/><path transform="translate(71 6)" d="M1 46V0H3L32 46H34V0"/><path transform="translate(120 6)" d="M33 8Q31 0 22 0H12Q1 0 1 11V35Q1 46 12 46H23Q33 46 33 35V24H20"/><path transform="translate(186 6)" d="M0 0H34M17 1V46"/><path transform="translate(235 6)" d="M12 0H23Q34 0 34 11V35Q34 46 23 46H12Q1 46 1 35V11Q1 0 12 0Z"/><path transform="translate(284 6)" d="M12 0H23Q34 0 34 11V35Q34 46 23 46H12Q1 46 1 35V11Q1 0 12 0Z"/><path transform="translate(333 6)" d="M1 0V46H32"/><path transform="translate(382 6)" d="M1 0V46M32 0L2 26M14 16L33 46"/><path transform="translate(431 6)" d="M1 0V46"/><path transform="translate(448 6)" d="M0 0H34M17 1V46"/></g></svg></h1>
 <p class="lead">Store encrypted notes and files on your ring or check an applet before you install it.</p></div>
 <svg viewBox="0 0 560 370" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="orbit" fill="none">

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-R56XbetliP+30ka6UUDGdAlJhLwUXqZHYSqNYNgfcIo='; script-src 'sha256-Za0RaXaz2EkXaWqBYtjIq1D+7kpOTD3uoe9c15D0rtA='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-qUH8m4MCVcbnkWzIK/U1BCURGyF+7ZNkpadhm4xfMbg='; script-src 'sha256-0ES7lgPEqnldK5HlkOmtQAmDF6U+GXwX/hHodY16/Ck='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Secure Ring · NFC Ring Apps</title>
 <style>
@@ -21,6 +21,18 @@ header{min-height:82px;border-bottom:1px solid var(--edge);position:relative}
 header:after{content:"";position:absolute;bottom:-1px;left:0;width:56px;height:2px;background:linear-gradient(90deg,var(--sun),var(--rose))}
 .brand{gap:12px;font-size:15px;font-weight:720;letter-spacing:.13em;white-space:nowrap}
 .brand svg{width:43px;flex:none}
+.nav-actions,#home{display:flex;align-items:center;gap:10px}
+#home{color:var(--ink);background:transparent;gap:8px;padding-inline:14px}
+#home svg{color:var(--accent);flex:none}
+#home:hover{border-color:var(--accent);background:var(--raised)}
+@media(max-width:450px){
+ .nav-actions{gap:6px}.nav-actions .device{display:none}
+ .nav-actions button,#home,header #clear{font-size:13px;padding:8px 10px}
+}
+@media(max-width:370px){
+ #home svg{display:none}.nav-actions{gap:5px}
+ header #clear,#home{padding-inline:8px}.brand{letter-spacing:.04em}
+}
 .device,.eyebrow,.ref,.badge,.only{font:600 12px/1.45 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .device{color:var(--muted);letter-spacing:.07em;gap:9px}
 .device svg{color:var(--accent);width:18px}
@@ -124,7 +136,7 @@ select{max-width:100%}
     <path d="M3 16v7m42-7v7" stroke="#ffa96c"/>
     <circle cx="24" cy="16" r="3.8" fill="#ff789b"/>
   </g>
-</svg>NFC RING APPS</div><span class="device">JCOP 4</span></header>
+</svg>NFC RING APPS</div><div class="nav-actions"><span class="device">JCOP 4</span><button type="button" id="home" title="Project homepage"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg>Home</button></div></header>
 <div class="grid">
 <div class="intro">
 <div class="eyebrow">02 &nbsp; / &nbsp; Java Card</div>
@@ -204,7 +216,7 @@ $('picked').addEventListener('change',async()=>{
  const job=++revision;
  $('picked').value='';
  if(!window.isSecureContext||!window.crypto?.subtle){
-  $('notice').textContent='Web Crypto is unavailable here. Open the HTTPS page in Chrome or use the Python checker.';return;
+  $('notice').textContent='Web Crypto is unavailable here. Open the HTTPS page in Safari or Chrome, or use the Python checker.';return;
  }
  $('picked').disabled=true;$('save').disabled=true;
  $('notice').textContent='Checking selected files locally…';
@@ -226,6 +238,13 @@ $('picked').addEventListener('change',async()=>{
   }
   $('notice').textContent=notes.join('\n')||'Check complete. Hardware results are separate from file matches.';
  }finally{if(job===revision){$('picked').disabled=false;$('save').disabled=false;render();}}
+});
+$('home').addEventListener('click',()=>{
+ if(window.navigator?.onLine===false){$('notice').textContent='Reconnect to open the project homepage.';return;}
+ const progress=$('picked').disabled||[...nodes.values()].some(x=>x.verdict.toLowerCase()!=='unchecked'||x.hardware.value!==choices[0]);
+ if(progress&&!window.confirm('Return home and clear this checklist? Save a report first if you need these results.'))return;
+ const hosted=/^https?:$/.test(window.location.protocol)&&/\/secure-ring\/(?:index\.html)?$/.test(window.location.pathname);
+ window.location.assign(hosted?'../':'https://feradoxin.github.io/nfc-ring-apps-pages/');
 });
 $('reset').addEventListener('click',()=>{
  ++revision;
