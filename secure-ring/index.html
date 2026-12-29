@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-AEIE8is1z5ba/R+9t82JcIrPCiFu3LLvEMObtElWqMk='; script-src 'sha256-Za0RaXaz2EkXaWqBYtjIq1D+7kpOTD3uoe9c15D0rtA='; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Secure Ring · Applet checks</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f8fa;--muted:#aebdc7;--line:#334650;--aqua:#9fe9cf;--gold:#ffd397}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 10% 0%,#163238,transparent 46%),#0b1116;font:16px/1.47 system-ui,sans-serif}
+main{max-width:1024px;margin:auto;padding:23px 5% 52px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{font:12px ui-monospace,monospace;color:var(--aqua);letter-spacing:.1em;padding-bottom:18px;border-bottom:1px solid var(--line)}
+footer{border:none;padding-top:18px;color:var(--muted);letter-spacing:.02em}
+.brand{display:flex;align-items:center;gap:12px;font:700 15px system-ui,sans-serif;letter-spacing:.1em;color:var(--ink)}
+i{width:25px;height:19px;border:2px solid var(--aqua);transform:rotate(-30deg);border-radius:50%;box-shadow:0 4px 0 -1px #488479}
+h1{font-size:clamp(31px,5.3vw,52px);line-height:1.05;letter-spacing:-.05em;margin:28px 0 14px}h2{font-size:21px;margin:0;letter-spacing:-.03em}
+p{color:var(--muted);margin:9px 0 14px}a{color:var(--aqua);text-underline-offset:4px}b{color:var(--ink)}
+.box,article{border-radius:16px;padding:20px 23px;border:1px solid var(--line);background:#152027;margin:14px 0}
+.box{background:linear-gradient(120deg,#1c3539,#15212a);padding-top:19px}article p{font-size:14px}
+label{font-size:14px;color:var(--muted)}select,button,input{font:inherit;font-size:14px;max-width:100%}
+input[type=file]{padding:10px 0;display:block;width:100%;color:var(--muted)}
+button,select,input::file-selector-button{cursor:pointer;background:#132128;color:#ebf5f3;border:1px solid #475a65;padding:10px 12px;border-radius:9px;font-weight:580}
+input::file-selector-button{background:var(--aqua);border-color:transparent;color:#102623;margin-right:12px}
+.status{font:13px/1.5 ui-monospace,monospace;color:var(--gold)}.ok{color:var(--aqua)}
+#counter{color:var(--aqua);font-size:21px}#notice{font-size:14px;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+progress{width:100%;height:10px;accent-color:var(--aqua)}
+small,details{font-size:13px;color:var(--muted)}summary{cursor:pointer}details{margin-top:13px}dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px}dd{margin:0;font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--ink)}.stack{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+article .row:last-child{margin-top:13px}select{margin-top:4px}.meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}code{overflow-wrap:anywhere}
+#picked{margin-top:12px}#board{margin:25px 0 0}#board p{margin-top:6px;font-size:14px}
+@media(max-width:540px){main{padding:18px 4% 26px}.box,article{padding:16px}dl{display:block}dd{margin-bottom:8px}header{font-size:11px}.row{gap:9px}h1{font-size:34px}body{font-size:15px}select{width:100%}article label{width:100%}}
+</style></head><body><main>
+<header><span class="brand"><i></i>SECURE RING</span><span>JCOP 4 · CAP CHECK</span></header>
+<h1>Check the five applet files</h1>
+<p>Compare your downloads with the Dangerous Things <a id="release" target="_blank" rel="noopener noreferrer">v0.21.0 release</a>. Each file stays on this device. This page can’t install anything or communicate with a ring.</p>
+<section class="box">
+<div class="row"><h2>File verification</h2><strong id="counter">0 / 5</strong></div>
+<progress id="progress" max="5" value="0" aria-label="Files verified"></progress>
+<label for="picked">Choose one or more unmodified CAP downloads. You can add files in any order.</label>
+<input type="file" multiple id="picked">
+<div id="notice" role="status" aria-live="polite">Waiting for files. The reference hashes are built into this page.</div>
+<small>SHA-256 confirms a byte-for-byte match with a pinned file. Only open this checker from a trusted copy. Keep private keys, PINs and wallet exports out of it.</small>
+</section>
+<div id="board"><div class="row"><h2>Hardware checklist</h2><span id="done" class="status">0 / 5 tested</span></div>
+<p>Check for existing applications and free space first. Mark hardware results manually. Preserve existing applets. Some credentials cannot be recovered after removal.</p></div>
+<noscript>Open this file in a browser with JavaScript enabled.</noscript>
+<div id="list"></div>
+<div class="row"><button id="save">Save local report</button><button id="reset">Clear checklist</button></div>
+<p><small>The report includes release references, file match results and your hardware checklist. The page does not store your checklist. Keep the report if you need it later. Download and guide links open GitHub and require a connection.</small></p>
+<footer>ANDROID &amp; DESKTOP<span>LOCAL VERIFIER · V1</span></footer>
+</main><script>
+'use strict';
+(()=>{
+const manifest={"schema": 1, "repository": "DangerousThings/flexsecure-applets", "tag": "v0.21.0", "release_url": "https://github.com/DangerousThings/flexsecure-applets/releases/tag/v0.21.0", "metadata_url": "https://api.github.com/repos/DangerousThings/flexsecure-applets/releases/368024114", "published_at": "2026-08-10T15:34:05Z", "commit": "634b23cf9e32737cf8c7667b019bf494ce82909d", "aid_source": "https://github.com/DangerousThings/flexsecure-applets/blob/634b23cf9e32737cf8c7667b019bf494ce82909d/docs/aid-list.md", "applets": [{"id": "otp", "name": "VivoKey OTP", "filename": "vivokey-otp.cap", "sha256": "3daf5580b10c15757d455c755105e9dc505c7c689764081c1e43bb774547ab2b", "size_bytes": 25510, "package_aid": "A00000052721010141504558", "class_aid": "A0000005272101014150455801", "instance_aid": "A0000005272101014150455801", "url": "https://github.com/DangerousThings/flexsecure-applets/releases/download/v0.21.0/vivokey-otp.cap", "docs_url": "https://github.com/DangerousThings/flexsecure-applets/blob/634b23cf9e32737cf8c7667b019bf494ce82909d/docs/applets/totp-hotp.md", "note": "Check for a preloaded instance. A generic OATH prefix alone does not identify this applet."}, {"id": "smartpgp", "name": "SmartPGP (default)", "filename": "SmartPGPApplet-default.cap", "sha256": "4b7749598a5e62fa7a1d86376cef5b06497f015ade02de672853391ccafef85b", "size_bytes": 95703, "package_aid": "D27600012401", "class_aid": "D276000124010304000A000000000000", "instance_aid": "D276000124010304000A000000000000", "url": "https://github.com/DangerousThings/flexsecure-applets/releases/download/v0.21.0/SmartPGPApplet-default.cap", "docs_url": "https://github.com/DangerousThings/flexsecure-applets/blob/634b23cf9e32737cf8c7667b019bf494ce82909d/docs/applets/pgp.md", "note": "The OpenPGP instance can have a custom manufacturer and serial. This build lacks secure messaging."}, {"id": "seedkeeper", "name": "SeedKeeper", "filename": "SeedKeeper.cap", "sha256": "d73722d5a04de59f69778d1b71a4c53dc1ee9ebffe9b263ac94d4f5e7fe7aff5", "size_bytes": 94062, "package_aid": "536565644B6565706572", "class_aid": "536565644B656570657200", "instance_aid": "536565644B656570657200", "url": "https://github.com/DangerousThings/flexsecure-applets/releases/download/v0.21.0/SeedKeeper.cap", "docs_url": "https://github.com/DangerousThings/flexsecure-applets/blob/634b23cf9e32737cf8c7667b019bf494ce82909d/docs/applets/satochip.md", "note": "Vault allocation is configurable. Check the intended capacity and export policy before provisioning."}, {"id": "satochip", "name": "Satochip", "filename": "SatoChip.cap", "sha256": "f407e4509810460326da6dc29043533abc1cdeb7ba3ac006c6a959f3ad17b973", "size_bytes": 82185, "package_aid": "5361746F43686970", "class_aid": "5361746F4368697000", "instance_aid": "5361746F4368697000", "url": "https://github.com/DangerousThings/flexsecure-applets/releases/download/v0.21.0/SatoChip.cap", "docs_url": "https://github.com/DangerousThings/flexsecure-applets/blob/634b23cf9e32737cf8c7667b019bf494ce82909d/docs/applets/satochip.md", "note": "Check wallet support for each chain and use disposable test keys first. File identity does not confirm card authenticity."}, {"id": "fido2", "name": "FIDO2Applet", "filename": "FIDO2.cap", "sha256": "b0158f6de482a63ca12a3798bb25fc7da873851dd2a160edb5ed12e4c3fac5f1", "size_bytes": 168024, "package_aid": "A0000006472F0001", "class_aid": "A0000006472F000101", "instance_aid": "A0000006472F000102", "url": "https://github.com/DangerousThings/flexsecure-applets/releases/download/v0.21.0/FIDO2.cap", "docs_url": "https://github.com/DangerousThings/flexsecure-applets/blob/634b23cf9e32737cf8c7667b019bf494ce82909d/docs/applets/fido2.md", "note": "The vendor deployment uses a distinct instance AID and needs attestation setup. Legacy applets reuse these IDs. Check existing credentials first."}]};
+const guide={
+ otp:['One-time codes','Use a disposable TOTP account. Compare two consecutive codes with your reference authenticator. A preloaded instance may already be present.'],
+ smartpgp:['Email, SSH and document signing','Check detection with GnuPG. With test keys, sign and verify a sample, then encrypt and decrypt it. This build lacks secure messaging. Keep real credentials out of the test.'],
+ seedkeeper:['Retrievable test secrets','Allocate storage deliberately. With the mobile client, import and retrieve a dummy secret after removing the ring and tapping again. Check that the secret matches exactly.'],
+ satochip:['On-card signing','Use disposable test keys. Confirm the public address independently and verify a test signature. Keep broadcast disabled and verify support separately for each chain.'],
+ fido2:['Passkeys','Check whether FIDO2 is already present. Preserve existing credentials. Manual installation can require attestation setup. Register a test account and verify a fresh login before adding an important account.']
+};
+const $=id=>document.getElementById(id), nodes=new Map();
+const items=manifest.applets;
+const choices=['Untested','Already present','Test passed','Blocked'];
+let revision=0;
+function node(parent,tag,s,cls){
+ const el=document.createElement(tag);if(s!==undefined)el.textContent=s;
+ if(cls)el.className=cls;parent.appendChild(el);return el;
+}
+function link(parent,caption,href){
+ const a=node(parent,'a',caption);a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+}
+function render(){
+ const rows=Array.from(nodes.values()), n=rows.filter(x=>x.match).length,t=rows.filter(x=>x.hardware.value==='Test passed').length;
+ $('counter').textContent=n+' / 5 matched';$('progress').value=n;
+ $('done').textContent=t+' / 5 passed manually';
+}
+$('release').href=manifest.release_url;
+for(const x of items){
+ const panel=node($('list'),'article'), title=node(panel,'div',undefined,'row');
+ node(title,'h2',x.name);const result=node(title,'span','Unchecked','status');
+ const desc=node(panel,'p');node(desc,'b',guide[x.id][0]+' · ');node(desc,'span',guide[x.id][1]);
+ const files=node(panel,'div',undefined,'stack');
+ link(files,x.filename,x.url);link(files,'Vendor guide',x.docs_url);
+ const info=node(panel,'details');node(info,'summary','SHA-256 and identifiers');
+ const dl=node(info,'dl');
+ for(const [k,v] of [['Archive bytes',x.size_bytes],['SHA-256',x.sha256],['Package',x.package_aid],['Applet class',x.class_aid],['Instance target',x.instance_aid]]){
+  node(dl,'dt',k);node(dl,'dd',v);
+ }
+ node(info,'p',x.note);
+ const row=node(panel,'div',undefined,'row');
+ const label=node(row,'label','On-device result');const hardware=node(row,'select');
+ hardware.id='device-'+x.id;label.htmlFor=hardware.id;
+ choices.forEach(s=>node(hardware,'option',s).value=s);
+ hardware.addEventListener('change',render);
+ nodes.set(x.id,{result,hardware,match:false,verdict:'unchecked'});
+}
+function status(id,ok,text){
+ const data=nodes.get(id);data.match=ok;data.verdict=text;data.result.textContent=text;data.result.className=ok?'status ok':'status';
+}
+$('picked').addEventListener('change',async()=>{
+ const files=Array.from($('picked').files);
+ if(!files.length)return;
+ const job=++revision;
+ $('picked').value='';
+ if(!window.isSecureContext||!window.crypto?.subtle){
+  $('notice').textContent='Web Crypto is unavailable here. Open the HTTPS page in Chrome or use the Python checker.';return;
+ }
+ $('picked').disabled=true;$('save').disabled=true;
+ $('notice').textContent='Checking selected files locally…';
+ const notes=[],seen=new Set();
+ try{
+  for(const file of files){
+   const x=items.find(a=>a.filename===file.name);
+   if(!x){notes.push('Skipped an unrelated or renamed file. Use the exact filename in the list.');continue;}
+   if(seen.has(x.id)){status(x.id,false,'Duplicate selection');notes.push('Select only one copy of '+x.filename+'.');continue;}
+   seen.add(x.id);
+   if(file.size!==x.size_bytes){status(x.id,false,'Size mismatch');notes.push('Replace '+x.filename+' with the pinned release.');continue;}
+   try{
+    const bytes=await file.arrayBuffer();
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(job!==revision)return;
+    status(x.id,hash===x.sha256,hash===x.sha256?'SHA-256 match':'Hash mismatch');
+    if(hash!==x.sha256)notes.push('Do not install '+x.filename+'. Its digest differs.');
+   }catch{if(job!==revision)return;status(x.id,false,'Read failed');notes.push('Could not read '+x.filename+'.');}
+  }
+  $('notice').textContent=notes.join('\n')||'Check complete. Hardware results are separate from file matches.';
+ }finally{if(job===revision){$('picked').disabled=false;$('save').disabled=false;render();}}
+});
+$('reset').addEventListener('click',()=>{
+ ++revision;
+ for(const [id,v] of nodes){status(id,false,'Unchecked');v.hardware.value=choices[0];}
+ $('picked').value='';$('picked').disabled=false;$('save').disabled=false;$('notice').textContent='Cleared.';render();
+});
+$('save').addEventListener('click',()=>{
+ const report={release:manifest.release_url,scope:'Local file comparison and user-reported hardware results only',applets:items.map(x=>{
+  const v=nodes.get(x.id);return {name:x.name,file:x.filename,expected_sha256:x.sha256,match:v.match,status:v.verdict,manual_hardware_check:v.hardware.value};})};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ const a=node(document.body,'a');a.href=url;a.download='secure-ring-checks.json';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+});
+render();
+})();
+</script></body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>NFC Ring Apps</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 25% 0,#1c3739 0,transparent 61%),#0b1116;font:16px/1.55 system-ui,sans-serif;color:#f4f9f8;min-height:100vh}
+main{max-width:910px;margin:auto;padding:5vh 24px 28px}
+header,footer,article,.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid #345054;padding:0 0 17px;letter-spacing:.13em;font-size:14px;font-weight:700}
+small{font:12px ui-monospace,monospace;letter-spacing:.07em;color:#a3f3d3}
+h1,h2,p{margin:0}
+h1{font-size:clamp(37px,5vw,60px);line-height:1.04;letter-spacing:-.055em;font-weight:600}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.03em;font-weight:600}
+.top{padding:44px 0 40px}
+.top p{margin-top:15px;max-width:45ch}
+p{color:#aec3c7}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+a{display:flex;flex-direction:column;padding:26px;gap:16px;border:1px solid #344b50;border-radius:20px;color:inherit;background:linear-gradient(142deg,#1c2e34,#111a22 82%);text-decoration:none}
+a:focus-visible{outline:3px solid #a3f3d3;outline-offset:4px}
+a:hover{border-color:#a3f3d3}
+a span{display:block;padding-top:14px;margin-top:auto;font-weight:600;color:#a3f3d3}
+footer{margin-top:28px;padding:14px 0;color:#f2cb96;font-size:14px}
+svg{width:240px;flex-shrink:0}
+@media(max-width:680px){main{padding:25px 18px}.top{padding:32px 0 26px}svg{display:none}nav{grid-template-columns:1fr;gap:12px}a{padding:20px;gap:10px}a span{padding-top:4px}footer{margin-top:8px}header{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>NFC RING APPS</span><small>PROTOTYPES</small></header>
+<div class="top">
+<div><h1>Start with a sample.</h1><p>Try both tools in your browser before you put a ring near your phone. The apps process your files on this device.</p></div>
+<svg viewBox="0 0 270 172" aria-hidden="true">
+<defs>
+<linearGradient id="metal"><stop stop-color="#080d12"/><stop offset=".19" stop-color="#476369"/><stop offset=".29" stop-color="#14232b"/><stop offset=".7" stop-color="#060c10"/><stop offset=".9" stop-color="#32484e"/><stop offset="1" stop-color="#060d10"/></linearGradient>
+<linearGradient id="rim" x2=".8" y2=".9"><stop stop-color="#d4fff5"/><stop offset=".25" stop-color="#354a54"/><stop offset=".6" stop-color="#080d13"/><stop offset="1" stop-color="#80c5b1"/></linearGradient>
+</defs>
+<g transform="rotate(-18 135 85)">
+<path d="M26 62v44a109 44 0 0 0 218 0V62a109 44 0 0 1-218 0" fill="url(#metal)" stroke="#446466"/>
+<path d="M40 62a95 33 0 0 1 190 0L215 80Q135 40 55 80Z" fill="#081016"/>
+<ellipse cx="135" cy="62" rx="103" ry="40" fill="none" stroke="url(#rim)" stroke-width="13"/>
+<ellipse cx="135" cy="62" rx="105" ry="40" fill="none" stroke="#111b20" stroke-width="6"/>
+<path d="M35 88Q122 150 236 89" fill="none" stroke="#90e6c8" opacity=".7"/>
+</g></svg>
+</div>
+<nav aria-label="Choose a tool">
+<a href="./omni/"><small>01 &nbsp; / &nbsp; WEB NFC</small><h2>OMNI Vault</h2><p>Encrypt and recover a practice note. To test a tap, open the vault in Chrome on an NFC-enabled Android phone.</p><span>Open vault &nbsp;→</span></a>
+<a href="./secure-ring/"><small>02 &nbsp; / &nbsp; JAVA CARD</small><h2>Secure Ring</h2><p>Check an applet download against the pinned release and work through the hardware checklist. No reader required.</p><span>Check files &nbsp;→</span></a>
+</nav>
+<footer>Use disposable test data only. Keep wallet recovery words, personal passwords and real exports out of these prototypes.</footer>
+</main>
+</body></html>

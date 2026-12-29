@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HP124tvjk8JHAcxvr1gczO0C8N8eroWpvTtbymsHdFQ='; style-src 'sha256-LHhBzhP/eWpjHRyk5BRawepynXe5/Uju2YgnWeeOAfw='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>OMNI · Offline vault prototype</title>
+<style>
+:root{color-scheme:dark;--accent:#a3f3d3;--fg:#f3f6f6;--soft:#aab9be;--line:#34434b;--base:#0d1419;--amber:#ffce8b;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 22% 22%,#192f32 0,transparent 47%),#0a1015;color:var(--fg);font:16px/1.52 system-ui,sans-serif;min-height:100vh}
+main{width:min(1100px,91%);margin:auto;padding-bottom:32px}
+header,footer,.row,.right,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:83px;border-bottom:1px solid #35444b99}footer{color:var(--soft);font-size:13px;padding:16px 0;flex-wrap:wrap}
+.brand{font-weight:750;letter-spacing:.2em;font-size:18px}.mark{height:21px;width:26px;border:2px solid var(--accent);border-radius:50%;transform:rotate(-32deg);box-shadow:0 4px 0 -1px #4a9986}
+.tag{letter-spacing:.09em;font:12px var(--mono);color:var(--accent);display:flex;align-items:center;gap:9px}.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:7%;align-items:start;padding:46px 0 32px}
+.kicker{font:600 12px var(--mono);letter-spacing:.13em;color:var(--accent);text-transform:uppercase;margin:12px 0 18px}
+h1{font-size:clamp(42px,4.7vw,65px);line-height:1.02;letter-spacing:-.06em;margin:0 0 18px;font-weight:580}
+p{margin:0 0 12px;color:var(--soft)}.lead{font-size:17px;max-width:37ch}.ill{width:100%;max-width:388px;display:block;margin:0 auto}
+.warning{border-left:2px solid #b88950;background:#c2904310;color:#eacfa8;font-size:14px;padding:11px 15px;border-radius:0 9px 9px 0}.warning b{color:var(--amber)}
+.card{border:1px solid var(--line);border-radius:22px;background:linear-gradient(152deg,#1a252e,#11191f 70%);padding:clamp(17px,3vw,31px);box-shadow:0 20px 55px #02050538;min-width:0}
+button,textarea,input{font:inherit;color:inherit;min-width:0}button{border:1px solid transparent;cursor:pointer;transition:background .12s,color .12s;background:none;border-radius:10px;font-weight:590;font-size:14px;padding:10px 14px}
+button:disabled{opacity:.52;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sub{border-color:#42545d;color:#dce8eb}.sub:hover,.plain:hover{background:#ffffff0c}.plain{color:var(--accent);padding:6px 4px;font-size:13px}
+.tabs{display:flex;gap:5px;background:#0a1217;padding:4px;border-radius:13px;margin-bottom:22px}.tabs button{flex:1;color:var(--soft);font-size:15px}.tabs [aria-pressed=true]{background:#2d424a;color:#f6fffc;box-shadow:0 2px 6px #02030355}
+.kind{display:flex;gap:17px;margin:0 0 16px;flex-wrap:wrap}.kind label{display:flex;gap:7px;align-items:center;cursor:pointer;font-weight:480}.kind input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+label,.label{font-size:14px;font-weight:600}.control{width:100%;background:var(--base);border:1px solid var(--line);border-radius:10px;margin:7px 0 0;padding:12px 13px;display:block}
+textarea{font-family:var(--mono);line-height:1.55;resize:vertical;min-height:95px;overflow-wrap:anywhere;word-break:break-word}
+input[type=file]{font-size:13px;padding:11px;overflow:hidden}::file-selector-button{background:#28404b;color:var(--fg);border:0;font:inherit;padding:7px 10px;border-radius:6px;margin-right:8px}
+::placeholder{color:#829298;opacity:1}.muted,small{font-size:13px;color:var(--soft);display:block}small{margin-top:7px}#size,#recordSize{color:var(--accent);font:13px/1.45 var(--mono)}
+section+section,.field{margin-top:17px}.cta{display:flex;align-items:center;justify-content:center;gap:13px;color:#09221e;background:var(--accent);width:100%;padding:13px;font-size:16px;margin-top:21px}.cta:hover{background:#c0ffe7}
+.actions{flex-wrap:wrap;justify-content:flex-start;margin-top:13px;gap:8px}.actions button{flex:auto}.outTitle{font-size:22px;letter-spacing:-.025em;margin:0 0 8px;font-weight:600}
+#note{margin-top:14px;font-size:14px;color:var(--amber)}#note:empty{display:none}#note.good{color:var(--accent)}
+details{border:1px solid #34434b;border-radius:12px;background:#111a20;padding:14px 19px;margin-bottom:8px;font-size:14px;color:#bacecf}summary{cursor:pointer;color:var(--fg);font-weight:550}details p,ol{margin:12px 0 3px}li{margin:8px 0}ol{padding-left:22px}b{color:var(--fg)}code{font-family:var(--mono);overflow-wrap:anywhere;color:var(--accent)}[hidden]{display:none!important}
+#clear{padding:7px 11px}.fileHint{margin-top:11px}.only{font:12px var(--mono);color:var(--soft)}.badge{font:12px var(--mono);letter-spacing:.04em;background:#142d2c;border-radius:6px;color:var(--accent);padding:5px 8px}
+@media(max-width:820px){.grid{grid-template-columns:1fr;gap:18px;padding-top:20px}.ill{display:none}main{width:min(93%,590px)}header{height:62px}.lead{max-width:none;font-size:15px;margin-bottom:14px}h1{font-size:38px;margin-bottom:9px}.kicker{margin:1px 0 10px;font-size:11px}.warning{padding:8px 12px;font-size:13px}footer{gap:5px}.kind{gap:14px}.brand{font-size:16px}.card{border-radius:16px}.tag{font-size:11px}.row{gap:5px;flex-wrap:wrap}.right{gap:9px}}
+@media(max-width:380px){.mark{display:none}.tag{letter-spacing:0}#clear{font-size:12px}.card{padding:14px}h1{font-size:33px}}
+
+#nfc{margin:0 0 21px;padding:15px 15px 14px;border-radius:14px;background:#0c1a1e;border:1px solid #304a50;overflow-wrap:anywhere}
+#nfc h2{font-size:15px;margin:0;font-weight:650;color:var(--accent)}
+#nfcHint,#stay{line-height:1.48;color:var(--soft);font-size:13px;margin:5px 0 0}
+#nfcMsg{color:var(--amber);font-size:14px;margin:10px 0 0}
+#nfcMsg:empty{display:none}#nfcMsg.good,#stay.good{color:var(--accent)}
+#nfc .sub{padding:9px 13px;border-color:#45636a;color:#d9f4ee}
+#nfc #scanRing,#nfc #verifyRing{background:#b0efdb;color:#0b2625;border-color:transparent}
+#nfc #stopNfc{color:var(--amber);border-color:#835e3c}
+#nfcReview{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+#reviewText{margin:0;color:#e4e9e8;font-size:14px}
+#reviewCheck,#pairCheck{display:flex;align-items:flex-start;gap:9px;margin-top:13px;font-size:14px;cursor:pointer}
+#confirmed,#savedPair{flex:0 0 18px;margin:3px 0 0;width:18px;height:18px;accent-color:var(--accent)}
+#labPreview.over,#labRecord.over{color:var(--amber)}
+#useVerified{width:100%;margin-top:12px}
+#writeRing{margin-top:13px;background:#ffd5a0}
+#writeRing:disabled{cursor:default}
+#nfcBusy{font-size:13px;color:var(--fg);margin-top:10px}
+#nfcActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#nfcActions button{margin-top:10px}
+#nfc:focus{outline:none}
+@media(max-width:820px){#nfc{padding:12px;margin-bottom:15px}.grid{gap:14px}.tabs{margin-bottom:17px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><i class="mark"></i>OMNI</div><div class="right"><span class="tag">ON DEVICE</span><button class="sub" id="clear">Clear all</button></div></header>
+<div class="grid">
+<div>
+<div class="kicker">Android NFC &nbsp; / &nbsp; 03</div>
+<h1>Offline vault</h1>
+<p class="lead">Encrypt a short note for your ring, or keep a larger file separate and carry just its encrypted key.</p>
+<svg class="ill" viewBox="0 0 400 232" aria-hidden="true">
+<defs>
+<radialGradient id="floor"><stop stop-color="#050a0d"/><stop offset="1" stop-color="#050a0d" stop-opacity="0"/></radialGradient>
+<linearGradient id="edge" x2="1" y2=".2"><stop stop-color="#081015"/><stop offset=".16" stop-color="#576c72"/><stop offset=".25" stop-color="#152129"/><stop offset=".56" stop-color="#060b0f"/><stop offset=".82" stop-color="#21353d"/><stop offset=".9" stop-color="#628589"/><stop offset="1" stop-color="#0b1217"/></linearGradient>
+<linearGradient id="rim" x2=".9" y2=".6"><stop stop-color="#caeae4"/><stop offset=".15" stop-color="#2b3f4c"/><stop offset=".4" stop-color="#8aa4ac"/><stop offset=".75" stop-color="#19262f"/><stop offset="1" stop-color="#b8ebe7"/></linearGradient>
+<linearGradient id="inside" x2="0" y2="1"><stop stop-color="#05080b"/><stop offset=".42" stop-color="#14262c"/><stop offset=".71" stop-color="#030709"/></linearGradient>
+</defs>
+<ellipse cx="191" cy="195" rx="153" ry="31" fill="url(#floor)"/>
+<g transform="rotate(-14 191 107)"><ellipse cx="191" cy="89" rx="108" ry="50" fill="url(#inside)"/>
+<path d="M102 116Q191 75 280 116Q191 159 102 116" fill="#16282e"/>
+<path d="M65 87C65 161 317 161 317 87V133C317 211 65 211 65 133Z" fill="url(#edge)" stroke="#6d8b8e" stroke-width=".7"/>
+<path d="M65 87a126 56 0 1 0 252 0a126 56 0 1 0-252 0M82 87a109 43 0 1 0 218 0a109 43 0 1 0-218 0" fill-rule="evenodd" fill="url(#rim)"/>
+<ellipse cx="191" cy="87" rx="120" ry="51" fill="none" stroke="#081217" stroke-width="8"/>
+<path d="M75 106C110 153 269 154 305 108" fill="none" stroke="#9ad7d4" stroke-width="1.1" opacity=".6"/>
+</g></svg>
+<div class="warning"><b>Test data only.</b> This prototype is unaudited. Keep real recovery words and password vaults out of it. Only the encrypted record is sent to NFC. A write replaces the existing message.</div>
+</div>
+<div class="card" id="card">
+<noscript>Enable JavaScript in a trusted local browser to test this file.</noscript>
+<div id="nfc" tabindex="-1">
+<div class="row"><h2>Ring connection</h2><span class="only" id="nfcBadge">WEB NFC</span></div>
+<p id="nfcHint">Use a full Chrome tab on your NFC-enabled Android phone.</p>
+<div id="nfcActions"><button id="scanRing" class="sub" hidden>Read ring</button><button id="verifyRing" class="sub" hidden>Verify write</button><button id="stopNfc" class="sub" hidden>Cancel NFC</button></div>
+<div id="nfcBusy" role="status" hidden></div>
+<div id="nfcMsg" role="status" aria-live="polite"></div>
+<div id="nfcReview" hidden>
+<p id="reviewText"></p>
+<button id="backupOriginal" class="plain" hidden>Save previous content</button>
+<label id="pairCheck" hidden><input type="checkbox" id="savedPair"><span>I have saved the matching .omni file and a backup of its encrypted key record. The ring alone cannot recover my file.</span></label>
+<label id="reviewCheck"><input type="checkbox" id="confirmed"><span id="confirmText"></span></label>
+<button id="writeRing" class="cta" disabled>Write to ring</button>
+</div>
+</div>
+<div id="edit">
+<div class="tabs" role="group" aria-label="Operation"><button id="enc" aria-pressed="true">Encrypt</button><button id="dec" aria-pressed="false">Decrypt</button></div>
+<div id="source">
+<div class="kind"><label><input type="radio" name="mode" id="asText" checked>Short text</label><label><input type="radio" name="mode" id="asFile">Separate file</label></div>
+<div id="entry">
+<div class="row"><label for="secret">Practice text</label><button class="plain" id="example">Use sample text</button></div>
+<textarea class="control" id="secret" rows="3" placeholder="Type a dummy message" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off"></textarea>
+</div>
+<div id="big" hidden><label for="file">Practice file · up to 16 MiB</label><input type="file" class="control" id="file"><small>Keep the encrypted file on your device. Only its protected key goes in the ring record.</small></div>
+<small id="size"></small>
+<small id="labPreview" hidden></small>
+</div>
+<div id="restore" hidden>
+<div class="row"><label for="token">Encrypted record</label><button class="plain" id="load">Open record file</button></div>
+<input type="file" accept=".txt,text/plain" id="tokenFile" hidden>
+<textarea class="control" id="token" rows="4" placeholder="Paste the complete OMNI1 record" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+<div class="field" id="needFile" hidden><label for="blob">Matching encrypted file (.omni)</label><input type="file" id="blob" class="control" accept=".omni,application/octet-stream"></div>
+</div>
+<div class="field"><label for="pw">Vault passphrase</label>
+<input id="pw" class="control" type="password" autocomplete="new-password" spellcheck="false" placeholder="At least 16 characters">
+<small id="phraseHelp">Use a unique phrase of five or more random words. Keep it separate from any BIP39 passphrase.</small></div>
+<div class="field" id="repeat"><label for="pw2">Confirm passphrase</label><input id="pw2" class="control" type="password" autocomplete="new-password" placeholder="Repeat exactly"></div>
+<button class="cta" id="go">Encrypt text</button>
+</div>
+<div id="sealed" hidden>
+<div class="row"><h2 class="outTitle" tabindex="-1" id="sealedTitle">Encrypted record</h2><span class="badge">AES-256-GCM</span></div>
+<p id="keep"></p>
+<label for="record">NFC text record</label>
+<textarea id="record" class="control" rows="4" readonly spellcheck="false"></textarea>
+<small id="recordSize"></small>
+<small id="labRecord" hidden></small>
+<div class="actions"><button class="sub" id="copy">Copy record</button><button class="sub" id="saveToken">Save record</button></div>
+<button id="saveFile" class="cta" hidden>Save encrypted file</button>
+<p class="muted fileHint">Back up the record before writing anything. Test a fresh read from the saved copy before relying on it.</p>
+<button id="check" class="plain">Test decryption with this record →</button>
+</div>
+<div id="opened" hidden>
+<h2 class="outTitle" tabindex="-1" id="openedTitle">Decryption verified</h2>
+<div id="gotText"><p>Reveal the practice text to compare it with the original.</p><button id="reveal" class="sub">Reveal text</button><textarea id="result" readonly rows="5" class="control" hidden spellcheck="false" autocomplete="off"></textarea></div>
+<div id="gotFile"><p>Save a copy only if you want the original unencrypted bytes on this device. The generic filename omits the original name.</p><button class="sub" id="plainFile">Save decrypted .bin</button></div>
+<p class="muted fileHint">Decrypted results clear after 60 seconds or when you leave this tab.</p>
+<button class="sub" id="useVerified" hidden>Use verified record for writing</button>
+<small>This clears the decrypted result and returns the exact encrypted record for backup or a separate ring check.</small>
+<button class="cta" id="finish">Clear and start again</button>
+</div>
+<div role="status" aria-live="polite" id="note"></div>
+<p id="stay" role="status" hidden></p>
+</div>
+</div>
+<details><summary>How to use Android NFC</summary>
+<ol>
+<li>Open the vault in a top-level Chrome tab on Android. Enable NFC, unlock the phone and keep the page visible. Use the included loopback launcher or a trusted HTTPS copy. Download previews and local files may block NFC. The page never starts scanning by itself.</li>
+<li>Choose <b>Read ring</b>, allow NFC and touch one OMNI to the phone. A factory web link is reported without opening it. An existing OMNI1 record loads into Decrypt. No scan writes data.</li>
+<li>Encrypt dummy text or a practice file. Save the encrypted record and, in file mode, the encrypted file. Only the record goes to the ring. To use a saved record, open it in <b>Decrypt</b>, verify it with the passphrase and any matching file, then choose <b>Use verified record for writing</b> within 60 seconds. No Java Card applet is installed or removed.</li>
+<li>Choose <b>Check ring</b> and scan the intended OMNI. Save its previous content if needed. The URL backup saves the address as text, without opening it. The browser cannot check tag capacity, write permissions or whether the tag is an OMNI.</li>
+<li>Keep other cards and the second ring away. Review the message, confirm you have saved both parts for file mode, confirm the intended ring and press <b>Write to ring</b>. Touch only that OMNI and hold it still. Web NFC writes to the next compatible tag and cannot restrict a write to the tag checked earlier.</li>
+<li>Remove the ring, choose <b>Verify write</b> and tap it again. A match confirms the encrypted record was read back exactly. Clear the page and use <b>Read ring</b> to test decryption from the ring. For a file, reselect the matching encrypted file first.</li></ol>
+<p>An active NFC operation expires after 30 seconds. Switching tabs cancels pending operations. If a write is interrupted, read the tag again. Cancellation cannot undo a completed write. Keep independent backups.</p>
+</details>
+<details><summary>Offline use and troubleshooting</summary>
+<p>The single HTML file supports local encryption and decryption with Web Crypto. Direct NFC needs a browser that grants this page Web NFC. On the hosted site or in the Android launcher, wait for “Offline copy ready” and bookmark this exact vault page. Try reopening it with the network off or the launcher stopped. The site’s home page is outside the offline cache. Clearing browser data or storage eviction can remove the offline copy.</p>
+<p>If a ring reads successfully but writing fails, the existing NDEF applet may be read-only or too small. Try the shortest dummy text. Leave the ring unformatted and unlocked. A Java Card that exposes only ISO-DEP requires native Android software.</p>
+</details>
+<details><summary>What this protects and what it cannot do</summary>
+<p>Encryption and decryption happen in this browser. When you open a hosted copy, the host serves the code and can change it on future visits. The optional local launcher serves only the bundled app files. The offline cache holds the page, never your entries. Anyone who can read a normal NFC record can copy it and try passphrases offline. The ring cannot limit guesses in this mode. Anyone able to write the tag can erase or replace the record.</p>
+<p>Use a trusted device and browser. The page sees the plaintext. Keyboards, extensions, clipboard history, downloads, and browser or OS memory can retain data. Clear all resets the page and discards its references. It cannot guarantee secure erasure. The app treats a note as text, without checking mnemonic words or checksums. Newlines are normalized to LF. Use file mode to preserve exact bytes.</p>
+<p><b>Recovery requires the exact passphrase.</b> The encrypted record is portable and a copy works without the ring. File mode also requires the matching encrypted file. Avoid saving the only copies together.</p>
+</details>
+<details><summary>Record format and size estimate</summary>
+<p>OMNI1 uses Web Crypto with PBKDF2-HMAC-SHA-256, 1,200,000 iterations, a random 16-byte salt, AES-256-GCM, 12-byte random nonces and 16-byte tags. Passphrase characters are UTF-8, with no trimming or normalization. This is an experimental format. Keep the HTML for reading test records.</p>
+<p><code>OMNI1.T.</code> holds encrypted UTF-8 text. <code>OMNI1.F.</code> holds an encrypted random 32-byte key for a separate binary <code>OMNI1.B.</code> file. Each file pair has a random 16-byte identifier. The prefix and identifier are authenticated. The encoding and field order are documented in the page source.</p>
+<p>The estimate assumes a single English UTF-8 NFC Forum Text record without an ID. The language code is two bytes. The estimate includes the message overhead. Actual tag capacity must be checked separately.</p>
+<p>The optional OMNI lab applet can store a 1,024-byte ASCII encrypted record. That fits up to 718 UTF-8 bytes of practice text or one 131-byte file key record. The lab limit is for reference only. This page writes NDEF and never talks directly to the lab applet.</p>
+</details>
+<footer><span>Local encryption · No accounts or analytics</span><span>Prototype v3 · Use dummy data</span></footer>
+</main>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const utf = new TextEncoder();
+  const decode = new TextDecoder('utf-8',{fatal:true, ignoreBOM:true});
+  const maxNote=32768, maxFile=16*1024*1024, maxRecord=44000;
+  const ready=!!(window.isSecureContext && window.crypto && window.crypto.subtle);
+  const T='OMNI1.T.', F='OMNI1.F.', B='OMNI1.B.';
+  // The lab applet stores the ASCII record only. NDEF has a separate size limit.
+  const labLimit=1024, labTextLimit=Math.floor((labLimit-T.length)*3/4)-44;
+  const rounds=1200000;
+  let encrypting=true, busy=false, generation=0, timer=0;
+  let fileBytes, clearBytes, verifiedRecord='';
+  const ids=['secret','pw','pw2','file','blob','token','tokenFile','record','result'];
+  const hint='Open this page in a full browser with Web Crypto enabled. Some previews block cryptography.';
+  function message(s,ok=false){ $('note').textContent=s; $('note').classList.toggle('good',ok); }
+  function join(...pieces){
+    const out=new Uint8Array(pieces.reduce((sum,p)=>sum+p.length,0));
+    let i=0;
+    for(const part of pieces){out.set(part,i);i+=part.length;}
+    return out;
+  }
+  // Base64url without padding. Only small records are encoded as text.
+  function encode(a){
+    let s='';
+    for(let i=0;i<a.length;i+=4096) s+=String.fromCharCode(...a.subarray(i,i+4096));
+    return btoa(s).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  }
+  class InputError extends Error {}
+  function check(condition,text){ if(!condition) throw new InputError(text); }
+  function parse(s){
+    const prefix=s.slice(0,8), code=s.slice(8);
+    const error='Invalid record. Paste the full OMNI1 text or choose a saved record.';
+    check(s.length<=maxRecord && (prefix===T||prefix===F) &&
+          /^[A-Za-z0-9_-]+$/.test(code) && code.length%4!==1,error);
+    const a=Uint8Array.from(atob(code.replaceAll('-','+').replaceAll('_','/')),ch=>ch.charCodeAt(0));
+    check(encode(a)===code && (prefix===F ? a.length===92 : a.length>44 && a.length<=maxNote+44),error);
+    const i=prefix===F?16:0;
+    return {prefix,id:a.slice(0,i),salt:a.slice(i,i+16),iv:a.slice(i+16,i+28),ct:a.slice(i+28)};
+  }
+  function random(n){return crypto.getRandomValues(new Uint8Array(n));}
+  async function derive(password,salt){
+    const bytes=utf.encode(password);
+    try{
+      const p=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveKey']);
+      return await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:rounds,hash:'SHA-256'},p,
+        {name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    } finally{bytes.fill(0);}
+  }
+  const dataKey=raw=>crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
+  const params=(prefix,id,iv)=>({name:'AES-GCM',iv,additionalData:join(utf.encode(prefix),id),tagLength:128});
+  // Text/key record = ASCII prefix + base64url([pair ID for files] || salt || IV || ciphertext || tag).
+  // Separate file = ASCII B prefix || pair ID || IV || ciphertext || tag, raw binary.
+  // GCM additional authenticated data = ASCII prefix || optional pair ID, for each part.
+  async function seal(password,bytes,split){
+    const prefix=split?F:T, id=random(split?16:0), salt=random(16), iv=random(12);
+    const key=await derive(password,salt);
+    const payload=split?random(32):bytes;
+    try{
+      const ct=await crypto.subtle.encrypt(params(prefix,id,iv),key,payload);
+      const token=prefix+encode(join(id,salt,iv,new Uint8Array(ct)));
+      let attachment;
+      if(split){
+        const nonce=random(12);
+        const encrypted=await crypto.subtle.encrypt(params(B,id,nonce),await dataKey(payload),bytes);
+        attachment=join(utf.encode(B),id,nonce,new Uint8Array(encrypted));
+      }
+      return {token,attachment};
+    } finally{payload.fill(0);}
+  }
+  async function openRecord(password,r,file){
+    if(r.prefix===F){
+      check(file && file.length>=52 && file.length<=maxFile+52 &&
+        join(utf.encode(B),r.id).every((v,i)=>v===file[i]),
+        'This file does not match the record. Select the encrypted file saved with it.');
+    }
+    const key=await derive(password,r.salt);
+    const unwrapped=new Uint8Array(await crypto.subtle.decrypt(params(r.prefix,r.id,r.iv),key,r.ct));
+    if(r.prefix===T) return unwrapped;
+    try {
+      return new Uint8Array(await crypto.subtle.decrypt(params(B,r.id,file.subarray(24,36)),
+        await dataKey(unwrapped),file.subarray(36)));
+    } finally{unwrapped.fill(0);}
+  }
+  function estimate(chars){return (chars+(chars<=252?7:10)).toLocaleString('en-US')+' bytes · estimated NDEF size';}
+  function showLab(field,chars){
+    const label=$(field);
+    label.hidden=!chars;
+    label.classList.toggle('over',chars>labLimit);
+    label.textContent=chars?'Optional OMNI lab applet · '+chars.toLocaleString('en-US')+
+      ' / 1,024 record bytes · '+(chars<=labLimit?'fits':'too large for this applet'):'';
+  }
+  function render(){
+    $('enc').setAttribute('aria-pressed',String(encrypting));
+    $('dec').setAttribute('aria-pressed',String(!encrypting));
+    $('repeat').hidden=$('source').hidden=!encrypting;
+    $('restore').hidden=encrypting;
+    refreshNfc();
+    const separate=$('asFile').checked;
+    $('big').hidden=!separate; $('entry').hidden=separate;
+    const fileRecord=$('token').value.trim().startsWith(F);
+    $('needFile').hidden=!fileRecord;
+    $('example').hidden=!!$('secret').value;
+    const n=utf.encode($('secret').value).length;
+    const chars=separate?131:n&&n<=maxNote?T.length+Math.ceil((44+n)*4/3):0;
+    $('size').textContent=chars?estimate(chars):n>maxNote?'Text exceeds 32 KiB. Use file mode.':'';
+    showLab('labPreview',chars);
+    if(!separate&&chars)$('labPreview').textContent+=' · '+n.toLocaleString('en-US')+
+      ' / '+labTextLimit+' UTF-8 bytes of text';
+    $('go').textContent=busy?'Working…':(encrypting?'Encrypt ':'Decrypt ')+((encrypting?separate:fileRecord)?'file':'text');
+  }
+  function setBusy(value){
+    busy=value;
+    for(const item of $('edit').querySelectorAll('input,textarea,button'))item.disabled=value;
+    $('go').disabled=value||!ready;
+    $('card').setAttribute('aria-busy',String(value));
+    render();
+  }
+  function eraseFields(){
+    for(const id of ids) $(id).value='';
+    if(clearBytes) clearBytes.fill(0);
+    clearBytes=undefined;fileBytes=undefined;verifiedRecord='';
+    $('useVerified').hidden=true;
+    $('result').hidden=true;
+    $('reveal').textContent='Reveal text';
+  }
+  function reset(toEncrypt=true,msg=''){
+    clearRadio();
+    ++generation; clearTimeout(timer);
+    eraseFields();encrypting=toEncrypt;
+    $('asText').checked=true;
+    $('sealed').hidden=$('opened').hidden=true;
+    $('edit').hidden=false;
+    setBusy(false);message(ready?msg:hint);
+  }
+  function clearOpened(){if(!$('opened').hidden)reset(false,'Decrypted content cleared.');}
+  function presentRecord(token,attachment){
+    eraseFields();fileBytes=attachment;
+    $('record').value=token;
+    $('recordSize').textContent=estimate(token.length);
+    showLab('labRecord',token.length);
+    $('keep').textContent=attachment?
+      'Save both parts. Only the encrypted file key goes to the ring.':
+      token.startsWith(F)?'Keep the exact .omni file you just verified. This record contains only its encrypted key.':
+      'This record contains the whole encrypted note. Keep a backup and remember your passphrase.';
+    $('saveFile').hidden=!attachment;
+    $('edit').hidden=true;$('sealed').hidden=false;
+    render();
+    if(direct)$('nfc').focus();else $('sealedTitle').focus();
+  }
+  async function run(){
+    if(!ready||busy)return;
+    sayNfc('');
+    const id=++generation;
+    let input,output;
+    setBusy(true);message('');
+    try{
+      const pass=$('pw').value;
+      check(pass.length,'Enter a passphrase.');
+      check(pass.length<=1024,'Passphrase too long for this prototype.');
+      if(encrypting){
+        check([...pass.trim()].length>=16 && !/^[\p{N}\s]+$/u.test(pass),
+          'Choose a longer passphrase with letters. Short PINs are unsafe for a readable NFC record.');
+        check(pass===$('pw2').value,'Passphrases do not match. Enter both again.');
+        const split=$('asFile').checked;
+        if(split){
+          const file=$('file').files[0];
+          check(file && file.size<=maxFile,'Choose a practice file up to 16 MiB.');
+          input=new Uint8Array(await file.arrayBuffer());
+        }else{
+          check($('secret').value.trim(),'Enter practice text or load the example.');
+          input=utf.encode($('secret').value);
+          check(input.length<=maxNote,'This text exceeds 32 KiB. Use file mode.');
+        }
+        if(id!==generation)return;
+        const {token,attachment}=await seal(pass,input,split);
+        if(id!==generation)return;
+        presentRecord(token,attachment);
+      }else{
+        const token=$('token').value.trim(), record=parse(token), split=record.prefix===F;
+        if(split){
+          const file=$('blob').files[0];
+          check(file && file.size>=52 && file.size<=maxFile+52,'Select the matching .omni file.');
+          input=new Uint8Array(await file.arrayBuffer());
+        }
+        if(id!==generation)return;
+        output=await openRecord(pass,record,input);
+        if(id!==generation || document.hidden){
+          if(id===generation)reset(false,'Decryption cancelled while the tab was hidden.');
+          return;
+        }
+        eraseFields();
+        verifiedRecord=token;
+        $('useVerified').hidden=false;
+        clearBytes=output;output=undefined;
+        $('gotText').hidden=split;$('gotFile').hidden=!split;
+        $('edit').hidden=true;$('opened').hidden=false;
+        timer=setTimeout(clearOpened,60000);
+        $('openedTitle').focus();
+      }
+    }catch(e){
+      if(id===generation) message(e instanceof InputError?e.message:
+        encrypting?'Encryption failed. Confirm that this browser permits local file access and Web Crypto.':
+        'Could not authenticate. Check the passphrase, record and file. No plaintext released.');
+    }finally{
+      if(input)input.fill(0);if(output)output.fill(0);
+      if(id===generation){$('pw').value=$('pw2').value='';setBusy(false);}
+    }
+  }
+  const on=(id,fn)=>$(id).addEventListener('click',fn);
+  function change(toEncrypt){
+    if(busy||encrypting===toEncrypt)return;
+    if(($('secret').value||$('token').value||$('file').files.length||$('blob').files.length) &&
+      !window.confirm('Switch modes and clear the current input?'))return;
+    reset(toEncrypt);
+  }
+  on('enc',()=>change(true));on('dec',()=>change(false));
+  on('clear',()=>{
+    if(active?.kind==='write'){
+      // Stop the pending write before showing a dialog. Aborting cannot undo a tag update.
+      stopOperation();verifyNext=true;
+      sayNfc('The tag may have changed. Verify it before trying another write.');
+      refreshNfc();
+    }
+    const warnings=[];
+    if(verifyNext)warnings.push('The ring write is unverified. The tag may have changed.');
+    if(fileBytes)warnings.push('Clearing discards the encrypted file and its key record from this page. Check that you saved both.');
+    if(warnings.length&&!window.confirm(warnings.join(' ')+' Clear anyway?'))return;
+    reset();
+  });
+  on('finish',()=>reset());
+  on('useVerified',()=>{
+    if(!verifiedRecord||$('opened').hidden||document.hidden)return;
+    const token=verifiedRecord;
+    reset(); // Discard plaintext, cancel its timer and leave the radio idle.
+    presentRecord(token);
+    message('Same verified record. Decrypted content cleared. No write has started.',true);
+  });
+  on('example',()=>{$('secret').value='Practice only — ring test 01. No wallet data.';render();});
+  on('go',run);
+  for(const item of $('edit').querySelectorAll('textarea,input')){
+    item.addEventListener('input',()=>{
+      if(item===$('token')){$('blob').value='';++generation;}
+      if(item===$('token'))sayNfc('');
+      message(ready?'':hint);
+      if(item.type!=='password')render();
+    });
+  }
+  on('load',()=>{$('tokenFile').value='';$('tokenFile').click();});
+  $('tokenFile').addEventListener('change',async()=>{
+    const file=$('tokenFile').files[0];if(!file||busy)return;
+    sayNfc('');
+    const id=++generation;
+    setBusy(true);
+    try{
+      check(file.size<=maxRecord+8,'Choose the small .txt record first.');
+      const s=(await file.text()).trim();
+      if(id!==generation)return;
+      parse(s);
+      if($('token').value.trim()!==s)$('blob').value='';
+      $('pw').value='';$('token').value=s;message('Record loaded.',true);
+    }catch(e){if(id===generation)message(e instanceof InputError?e.message:'Could not read that record.');}
+    finally{if(id===generation){$('tokenFile').value='';setBusy(false);}}
+  });
+  on('reveal',()=>{
+    if(!clearBytes||!$('gotFile').hidden)return;
+    const show=$('result').hidden;
+    $('result').hidden=!show;
+    $('result').value=show?decode.decode(clearBytes):'';
+    $('reveal').textContent=show?'Hide text':'Reveal text';
+  });
+  function save(data,name,type='application/octet-stream'){
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const a=document.createElement('a');a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),15000);
+  }
+  const pairName=()=>'omni-'+$('record').value.slice(8,18);
+  on('saveToken',()=>save($('record').value,pairName()+'.txt','text/plain'));
+  on('saveFile',()=>{if(fileBytes)save(fileBytes,pairName()+'.omni');});
+  on('plainFile',()=>{if(clearBytes && !$('gotFile').hidden)save(clearBytes,'restored-practice-file.bin');});
+  on('copy',async()=>{
+    const id=generation;
+    try{
+      await navigator.clipboard.writeText($('record').value);
+      if(id===generation)message('Encrypted record copied. Clipboard history may keep a copy.',true);
+    }catch{
+      if(id===generation){$('record').focus();$('record').select();message('Copy the selected encrypted record manually.');}
+    }
+  });
+  on('check',()=>{
+    if(active||verifyNext)return;
+    const record=$('record').value;
+    if(fileBytes&&!window.confirm('Have you saved both the encrypted file and its key record? This clears the in-memory file.'))return;
+    reset(false); $('token').value=record;render();$('pw').focus();
+  });
+  // Browser transport only. Any data from a ring is treated as untrusted.
+  // Reading or checking never starts a write. A user gesture is required for each NFC action.
+  const direct=ready && window.top===window && typeof window.NDEFReader==='function';
+  const localFile=['file:','content:'].includes(window.location?.protocol);
+  let active=null, review=null, verifyNext=false, reviewTimer=0;
+  function sayNfc(s,ok=false){
+    $('nfcMsg').textContent=s;
+    $('nfcMsg').classList.toggle('good',ok);
+  }
+  function approved(){
+    return !!review && $('confirmed').checked &&
+      (!$('record').value.startsWith(F)||$('savedPair').checked);
+  }
+  function refreshNfc(){
+    const sealed=!$('sealed').hidden;
+    $('nfc').hidden=!$('opened').hidden;
+    $('nfcBadge').textContent=direct?'WEB NFC':'FILE MODE';
+    $('nfcHint').textContent=!direct?(window.top!==window?
+      'Open the vault in its own Chrome tab on Android. Embedded previews block Web NFC.':
+      'Web NFC is unavailable here. Use Chrome on Android with the local launcher or a trusted HTTPS page.'):
+      active?'Keep this page visible. Only the intended ring should be near your phone.':
+      review?'Check the previous message before writing. Only the new encrypted record will be sent.':
+      verifyNext?'Remove the ring, then start verification and tap it again.':
+      localFile?'This browser exposes Web NFC. If permission is denied for a local file, use the Android launcher.':
+      sealed?'Check the intended ring before writing the encrypted record.':
+      'Read an encrypted record or inspect the factory message. Reading never writes to the tag.';
+    $('scanRing').hidden=!direct||!!active||!!review||verifyNext;
+    $('scanRing').textContent=sealed?'Check ring':'Read ring';
+    $('scanRing').disabled=busy;
+    $('verifyRing').hidden=!direct||!verifyNext||!!active;
+    $('stopNfc').hidden=!active&&!review&&!verifyNext;
+    $('stopNfc').textContent=verifyNext&&!active?'Finish without verifying':'Cancel NFC';
+    $('nfcReview').hidden=!review||!!active;
+    $('nfcBusy').hidden=!active;
+    $('writeRing').disabled=!approved()||!!active;
+    $('check').disabled=!!active||verifyNext;
+  }
+  function forgetReview(){
+    clearTimeout(reviewTimer); review=null;$('confirmed').checked=$('savedPair').checked=false;
+    $('pairCheck').hidden=true;
+    $('reviewText').textContent='';$('confirmText').textContent='';
+    $('backupOriginal').hidden=true;
+  }
+  function stopOperation(){
+    const old=active;
+    active=null;
+    if(old){
+      clearTimeout(old.timer);
+      if(old.reader){old.reader.onreading=null;old.reader.onreadingerror=null;}
+      old.controller.abort();
+      setBusy(false);
+    }
+  }
+  function clearRadio(){
+    forgetReview();verifyNext=false;stopOperation();sayNfc('');
+  }
+  function cancelNfc(reason){
+    if(active?.kind==='verify'){
+      stopOperation();
+      sayNfc(reason+' The write still needs verification.');
+      refreshNfc();
+      return;
+    }
+    const pending=active?.kind==='write', unverified=verifyNext;
+    clearRadio();
+    sayNfc(reason+(pending?' The tag may already have changed. Check its contents.':
+      unverified?' Write remains unverified.':''));
+    refreshNfc();
+  }
+  function nfcData(record){
+    if(!record.data || record.data.byteLength>maxRecord)throw new InputError('Unexpected or oversize tag message. Nothing changed.');
+    return decode.decode(record.data);
+  }
+  function unpack(message){
+    const list=message?.records;
+    if(!list)throw new InputError('No readable NDEF message was returned.');
+    if(!list.length||(list.length===1&&list[0].recordType==='empty'))return {kind:'empty',value:''};
+    if(list.length!==1)throw new InputError('Multiple records detected. This prototype leaves them untouched.');
+    const rec=list[0];
+    if(rec.recordType==='url'||rec.recordType==='absolute-url'){
+      const url=nfcData(rec);
+      if(!/^https?:\/\//i.test(url)||url.length>4096||/[\u0000-\u001f\u007f]/.test(url))
+        throw new InputError('Unrecognised link. Nothing changed.');
+      return {kind:'link',value:url};
+    }
+    if(rec.recordType!=='text'||(rec.encoding && rec.encoding.toLowerCase()!=='utf-8'))
+      throw new InputError('This tag is not a supported UTF-8 vault record. Nothing changed.');
+    const s=nfcData(rec);
+    try{parse(s);}catch{throw new InputError('The text is not a complete OMNI1 vault record. Nothing changed.');}
+    return {kind:'vault',value:s};
+  }
+  function matched(){
+    verifyNext=false;
+    sayNfc('Verified. The entire encrypted record read from the tag matches this page.',true);
+  }
+  function reviewTag(tag){
+    if(tag.kind==='vault'&&tag.value===$('record').value){matched();return;}
+    review=tag;
+    $('reviewText').textContent=tag.kind==='link'?
+      'A web link is stored here. A link alone cannot identify your OMNI. Writing erases the link.':
+      tag.kind==='vault'?'A different encrypted record is on this tag. Replacing it removes that record.':
+      'No existing message detected. The write will request an empty tag only.';
+    $('backupOriginal').hidden=tag.kind==='empty';
+    $('backupOriginal').textContent=tag.kind==='vault'?'Save previous encrypted record':'Save previous web address';
+    $('confirmed').checked=false;
+    $('savedPair').checked=false;
+    $('pairCheck').hidden=!$('record').value.startsWith(F);
+    $('confirmText').textContent=(tag.kind==='empty'?'Write only to a blank tag. ':'Replace the existing message. ')+
+      'I have the intended OMNI ready and all other tags are out of range. The next compatible tag can be written.';
+    reviewTimer=setTimeout(()=>{if(review===tag)cancelNfc('Review expired. Check the ring again.');},120000);
+    sayNfc('');
+  }
+  function processScan(kind,tag){
+    if(kind==='verify'){
+      if(tag.kind==='vault'&&tag.value===$('record').value)matched();
+      else sayNfc('Verification failed. The scanned content differs. Check the ring and retain your backup.');
+    }else if(kind==='inspect'){
+      reviewTag(tag);
+    }else if(tag.kind==='vault'){
+      reset(false);$('token').value=tag.value;render();
+      sayNfc(tag.value.startsWith(F)?'File key loaded. Select the encrypted file and enter your passphrase.':
+        'Encrypted text loaded. Enter your passphrase to authenticate and decrypt it.',true);
+    }else{
+      sayNfc(tag.kind==='link'?'Read one web link, consistent with a factory OMNI. It was left unopened and unchanged.':
+        'The tag appears empty. No write was attempted.',true);
+    }
+  }
+  const ioReason=(err,writing)=>{
+    if(err instanceof InputError)return err.message;
+    switch(err?.name){
+      case 'NotAllowedError': return writing?'Write denied. Check NFC permission and whether the tag already contains data.':
+        'NFC permission denied. Allow NFC in Chrome site settings. For a local file, use the loopback launcher.';
+      case 'NotSupportedError':return 'Web NFC is unavailable for this phone, browser or tag.';
+      case 'NotReadableError':return 'Enable NFC, unlock your phone and make sure another app is not using the reader.';
+      case 'InvalidStateError':case 'SecurityError':return 'Use a visible top-level Chrome tab in a secure context. Try the loopback launcher.';
+      case 'AbortError':return 'NFC operation cancelled.';
+      default:return writing?'Write failed. The tag may be locked, too small or out of range.':
+        'Could not read a supported NDEF message. Hold the OMNI still and try again.';
+    }
+  };
+  function beginNfc(kind){
+    if(!direct||document.hidden||active||busy)return;
+    const writing=kind==='write', old=review;
+    if(writing&&(!approved()||$('sealed').hidden))return;
+    if((kind==='inspect'||kind==='verify')&&$('sealed').hidden)return;
+    if(kind==='verify'&&!verifyNext)return;
+    if(kind==='read'){
+      if(($('secret').value||$('token').value||$('file').files.length||$('blob').files.length||$('pw').value||$('pw2').value)&&
+         !window.confirm('Replace current input if a valid vault record is found? Reading does not write to the ring.'))return;
+    }
+    const encrypted=$('record').value;
+    if(writing){try{parse(encrypted);}catch{return cancelNfc('No complete encrypted record to write.');}}
+    forgetReview();
+    const op={kind,controller:new AbortController()};
+    active=op;
+    message('');sayNfc('');
+    $('nfcBusy').textContent=writing?'Writing enabled for 30 seconds. Tap only your OMNI and hold still.':
+      'Allow NFC if prompted. Tap and hold the OMNI at the phone’s NFC antenna within 30 seconds.';
+    setBusy(true);
+    $('nfc').focus();
+    op.timer=setTimeout(()=>{if(active===op)cancelNfc('NFC timed out.');},30000);
+    function fail(e){
+      if(active!==op)return;
+      stopOperation();
+      sayNfc(ioReason(e,writing)+(writing?' Recheck the tag before another write.':''));
+      refreshNfc();
+    }
+    try{
+      const reader=new window.NDEFReader();
+      op.reader=reader;
+      const signal=op.controller.signal;
+      if(writing){
+        const record={recordType:'text',lang:'en',encoding:'utf-8',data:encrypted};
+        // No silent overwrite retry. Web NFC cannot select a tag by serial number.
+        reader.write({records:[record]},{overwrite:old.kind!=='empty',signal}).then(()=>{
+          if(active!==op)return;
+          stopOperation();verifyNext=true;
+          sayNfc('Chrome reported a write. Read the ring again to verify it.');
+          refreshNfc();
+        }).catch(fail);
+      }else{
+        reader.onreadingerror=()=>fail(new InputError('No readable NDEF message. Check that Android recognises the ring as NDEF.'));
+        reader.onreading=e=>{
+          if(active!==op)return;
+          let tag;
+          try{tag=unpack(e.message);}catch(error){fail(error);return;}
+          stopOperation();processScan(kind,tag);refreshNfc();
+        };
+        reader.scan({signal}).catch(fail);
+      }
+    }catch(error){fail(error);}
+  }
+  on('scanRing',()=>beginNfc($('sealed').hidden?'read':'inspect'));
+  on('verifyRing',()=>beginNfc('verify'));
+  on('writeRing',()=>beginNfc('write'));
+  on('stopNfc',()=>cancelNfc('NFC stopped.'));
+  on('backupOriginal',()=>{
+    if(review?.kind==='vault')save(review.value,'previous-omni-record.txt','text/plain');
+    if(review?.kind==='link')save(review.value,'previous-ring-url.txt','text/plain');
+  });
+  $('confirmed').addEventListener('change',refreshNfc);
+  $('savedPair').addEventListener('change',refreshNfc);
+  // The optional companion service worker only caches the unpopulated application.
+  async function offlinePage(){
+    if(!window.location || window.top!==window)return;
+    const {protocol,hostname,port,pathname,search}=window.location;
+    const local=protocol==='http:' && ['127.0.0.1','localhost'].includes(hostname) &&
+      port==='48731' && pathname==='/omni-vault/';
+    // Register only inside a deployed vault directory. A downloaded HTML file is standalone.
+    const hosted=protocol==='https:' && /\/omni\/(?:index\.html)?$/.test(pathname);
+    if(search || (!local && !hosted))return;
+    const retry=local?'Leave the local launcher running.':'Stay online or use the local launcher.';
+    const status=$('stay');status.hidden=false;
+    status.textContent='Preparing an offline copy of the empty app…';
+    let updated=false;
+    try{
+      if(!('serviceWorker' in navigator))throw Error();
+      let controller=navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{
+        const next=navigator.serviceWorker.controller;
+        if(controller&&next&&controller!==next){
+          updated=true;
+          status.classList.toggle('good',false);
+          status.textContent='An updated vault is ready. Save your work, then reopen the bookmark to use it.';
+        }
+        controller=next;
+      });
+      const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+      const worker=reg.installing||reg.waiting||reg.active;
+      if(!worker)throw Error();
+      const show=()=>{
+        if(updated)return;
+        if(worker.state==='activated'){
+          status.textContent=local?
+            'Offline copy ready. Bookmark this address, stop the launcher and test reopening it.':
+            'Offline copy ready. Bookmark this vault page and try reopening it with the network off.';
+          status.classList.toggle('good',true);
+        }else if(worker.state==='redundant'){
+          status.textContent='The offline copy could not be verified. '+retry;
+        }
+      };
+      worker.addEventListener('statechange',show);show();
+    }catch{if(!updated)status.textContent='Offline caching unavailable. '+retry;}
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      if(active||review)cancelNfc('NFC stopped because the page was hidden. Check the ring again before writing.');
+      clearOpened();$('pw').value=$('pw2').value='';
+    }
+  });
+  window.addEventListener('pagehide',()=>reset());
+  window.addEventListener('pageshow',e=>{if(e.persisted)reset();});
+  reset();
+  offlinePage();
+})();
+
+</script>
+</body></html>
