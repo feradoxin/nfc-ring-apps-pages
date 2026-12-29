@@ -4,8 +4,8 @@ const entry = self.registration.scope;
 const index = entry + 'index.html';
 // Several Pages projects can share a hostname. Restrict upgrades to this registration.
 const prefix = 'omni-vault-shell:' + encodeURIComponent(entry) + ':';
-const key = prefix + 'aab8f64022a8505d08db';
-const integrity = 'sha256-qrj2QCKoUF0I249jNG1IWId1FoEfdOSDHjXRgHVSIvM=';
+const key = prefix + '6edb494dcecfb7a941c0';
+const integrity = 'sha256-bttJTc7Pt6lBwPots2KLgQNpH7yWF8+3yEpnlPCxcTQ=';
 self.addEventListener('install', event=>{
   event.waitUntil((async()=>{
     const reply=await fetch(entry,{integrity,cache:'no-store',credentials:'omit',redirect:'error'});
